@@ -1,6 +1,9 @@
 import express, { Express, Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { HttpError } from './errors/httpError.js';
+import analyticsRouter from './routes/analytics.js';
+import eventsRouter from './routes/events.js';
+import experimentsRouter from './routes/experiments.js';
 import healthRouter from './routes/health.js';
 import jobsRouter from './routes/jobs.js';
 import { sendError } from './utils/apiResponse.js';
@@ -25,6 +28,9 @@ export function createApp(): Express {
   // Routes
   app.use('/health', healthRouter);
   app.use('/api/jobs', jobsRouter);
+  app.use('/api/events', eventsRouter);
+  app.use('/api/analytics', analyticsRouter);
+  app.use('/api/experiments', experimentsRouter);
 
   // 404 handler
   app.use((req: Request, res: Response) => {

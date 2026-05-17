@@ -72,4 +72,14 @@ export class JobRepository {
       select: jobDetailSelect,
     });
   }
+
+  async jobExistsById(id: string): Promise<boolean> {
+    const count = await prisma.job.count({
+      where: {
+        id,
+      },
+    });
+
+    return count > 0;
+  }
 }

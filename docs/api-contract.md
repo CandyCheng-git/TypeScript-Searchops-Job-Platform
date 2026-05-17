@@ -17,13 +17,13 @@ SearchOps uses two URL groups:
 | Infrastructure | `http://localhost:5000` | Health and platform-level checks |
 | Product API | `http://localhost:5000/api` | Jobs, events, analytics, and future product endpoints |
 
-Current Phase 1 implementation includes:
+Implemented infrastructure endpoint:
 
 ```http
 GET /health
 ```
 
-Future product endpoints should be mounted under `/api`.
+Implemented product endpoints are mounted under `/api`.
 
 ---
 
@@ -34,8 +34,9 @@ Future product endpoints should be mounted under `/api`.
 | `GET /health` | Implemented in Phase 1 | Verify the backend service is running |
 | `GET /api/jobs` | Implemented in Phase 3 | List, search, filter, sort, and paginate jobs |
 | `GET /api/jobs/:slug` | Implemented in Phase 3 | Fetch one job by SEO-friendly slug |
-| `POST /api/events` | Planned for Phase 5 | Track job views, apply clicks, search, and filter events |
-| `GET /api/analytics/summary` | Planned for Phase 5 | Return basic product analytics and conversion metrics |
+| `POST /api/events` | Implemented in Phase 5 | Track job views, apply clicks, search, and filter events |
+| `GET /api/analytics/summary` | Implemented in Phase 5 | Return basic product analytics and conversion metrics |
+| `POST /api/experiments/apply-cta-assignment` | Implemented in Phase 5 | Return and persist anonymous apply CTA copy assignment |
 | `GET /metrics` | Planned for Phase 6 | Return operational metrics for observability |
 
 ---
@@ -357,7 +358,7 @@ POST /api/events
 
 ### Status
 
-Planned for Phase 5. Do not implement during Phase 2.
+Implemented in Phase 5.
 
 ### Purpose
 
@@ -394,6 +395,14 @@ This endpoint supports later analytics and A/B testing.
 | `SEARCH_PERFORMED` | optional `searchTerm` | User performs keyword search |
 | `FILTER_USED` | optional `searchTerm` | User changes a search filter |
 
+### Validation rules
+
+- `eventType` is required and must be one of `JOB_VIEW`, `APPLY_CLICK`, `SEARCH_PERFORMED`, or `FILTER_USED`.
+- `JOB_VIEW` and `APPLY_CLICK` require `jobId`.
+- `SEARCH_PERFORMED` and `FILTER_USED` may include `searchTerm`.
+- `variant`, when provided, must be `A` or `B`.
+- If `jobId` is provided, the referenced job must exist.
+
 ### Success response
 
 ```json
@@ -428,7 +437,7 @@ GET /api/analytics/summary
 
 ### Status
 
-Planned for Phase 5. Do not implement during Phase 2.
+Implemented in Phase 5.
 
 ### Purpose
 
@@ -493,7 +502,78 @@ This should stay small. Do not build a complex analytics platform in version 1.
 
 ---
 
-## 6. Metrics
+## 6. Apply CTA Assignment
+
+```http
+POST /api/experiments/apply-cta-assignment
+```
+
+### Status
+
+Implemented in Phase 5.
+
+### Purpose
+
+Return and persist the anonymous user's variant for the lightweight apply CTA copy experiment.
+
+### Experiment details
+
+| Field | Value |
+|---|---|
+| `experimentKey` | `apply_cta_copy` |
+| Variant A | `Apply now` |
+| Variant B | `Start your application` |
+| Primary metric | Apply click-through rate |
+
+### Request body
+
+```json
+{
+  "anonymousUserId": "anon_abc123"
+}
+```
+
+### Validation rules
+
+- `anonymousUserId` is required.
+- `anonymousUserId` is trimmed.
+- Missing or empty values return `400 VALIDATION_ERROR`.
+
+### Assignment behaviour
+
+- The API first checks `ExperimentAssignment` for the `anonymousUserId` and `apply_cta_copy` experiment key.
+- Existing assignments are returned as-is.
+- New assignments use a stable hash of `anonymousUserId`, then persist the chosen `A` or `B` variant.
+- `Math.random()` is not used for assignment.
+
+### Success response
+
+```json
+{
+  "data": {
+    "anonymousUserId": "anon_abc123",
+    "experimentKey": "apply_cta_copy",
+    "variant": "A",
+    "ctaText": "Apply now"
+  },
+  "meta": {
+    "timestamp": "2026-05-11T06:30:00.000Z",
+    "requestId": "req_abc123"
+  }
+}
+```
+
+### Status codes
+
+| HTTP | Meaning |
+|---:|---|
+| 200 | Assignment returned successfully |
+| 400 | Invalid assignment body |
+| 500 | Server error |
+
+---
+
+## 7. Metrics
 
 ```http
 GET /metrics
@@ -501,7 +581,7 @@ GET /metrics
 
 ### Status
 
-Planned for Phase 6. Do not implement during Phase 2.
+Planned for Phase 6.
 
 ### Purpose
 
@@ -613,4 +693,4 @@ A future production version could add:
 
 During Phase 2, only Prisma schema, migrations, seed data, and database integration tests should be implemented.
 
-Phase 3 has now implemented `/api/jobs` and `/api/jobs/:slug`. `/api/events`, `/api/analytics/summary`, and `/metrics` remain out of scope until later phases.
+Phase 3 implemented `/api/jobs` and `/api/jobs/:slug`. Phase 5 implemented `/api/events`, `/api/analytics/summary`, and `/api/experiments/apply-cta-assignment`. `/metrics` remains out of scope until Phase 6.

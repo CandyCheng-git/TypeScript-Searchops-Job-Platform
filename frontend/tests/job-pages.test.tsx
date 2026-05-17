@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Metadata } from 'next';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import JobsPage from '../app/jobs/page';
+import { ApplyCtaExperiment } from '../app/jobs/[slug]/ApplyCtaExperiment';
 import JobDetailPage, {
   generateMetadata,
 } from '../app/jobs/[slug]/page';
@@ -30,6 +31,57 @@ const job = {
   },
 };
 
+type FetchInput = Parameters<typeof fetch>[0];
+type FetchInit = Parameters<typeof fetch>[1];
+
+function getFetchUrl(input: FetchInput): string {
+  if (typeof input === 'string') {
+    return input;
+  }
+
+  if (input instanceof URL) {
+    return input.toString();
+  }
+
+  return input.url;
+}
+
+function jsonResponse(body: unknown, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  };
+}
+
+function assignmentEnvelope(variant: 'A' | 'B') {
+  return {
+    data: {
+      anonymousUserId: 'anon_test',
+      experimentKey: 'apply_cta_copy',
+      variant,
+      ctaText: variant === 'A' ? 'Apply now' : 'Start your application',
+    },
+    meta: {
+      timestamp: '2026-05-11T06:30:00.000Z',
+      requestId: 'req_test',
+    },
+  };
+}
+
+function eventEnvelope() {
+  return {
+    data: {
+      eventId: 'clxevent001',
+      status: 'recorded',
+    },
+    meta: {
+      timestamp: '2026-05-11T06:30:00.000Z',
+      requestId: 'req_test',
+    },
+  };
+}
+
 function mockJobsResponse() {
   vi.stubGlobal(
     'fetch',
@@ -57,7 +109,67 @@ function mockJobsResponse() {
   );
 }
 
-function mockJobDetailResponse() {
+function mockJobDetailResponse(variant: 'A' | 'B' = 'A') {
+  const fetchMock = vi.fn(async (input: FetchInput) => {
+    const url = getFetchUrl(input);
+
+    if (url.includes('/api/jobs/')) {
+      return jsonResponse({
+        data: job,
+        meta: {
+          timestamp: '2026-05-11T06:30:00.000Z',
+          requestId: 'req_test',
+        },
+      });
+    }
+
+    if (url === '/api/experiments/apply-cta-assignment') {
+      return jsonResponse(assignmentEnvelope(variant));
+    }
+
+    if (url === '/api/events') {
+      return jsonResponse(eventEnvelope(), 201);
+    }
+
+    throw new Error(`Unexpected fetch URL: ${url}`);
+  });
+
+  vi.stubGlobal('fetch', fetchMock);
+
+  return fetchMock;
+}
+
+function mockApplyCtaResponse(variant: 'A' | 'B') {
+  const fetchMock = vi.fn(async (input: FetchInput) => {
+    const url = getFetchUrl(input);
+
+    if (url === '/api/experiments/apply-cta-assignment') {
+      return jsonResponse(assignmentEnvelope(variant));
+    }
+
+    if (url === '/api/events') {
+      return jsonResponse(eventEnvelope(), 201);
+    }
+
+    throw new Error(`Unexpected fetch URL: ${url}`);
+  });
+
+  vi.stubGlobal('fetch', fetchMock);
+
+  return fetchMock;
+}
+
+function findEventBody(
+  fetchMock: ReturnType<typeof vi.fn>,
+  eventType: 'JOB_VIEW' | 'APPLY_CLICK',
+) {
+  return fetchMock.mock.calls
+    .filter(([input]) => getFetchUrl(input as FetchInput) === '/api/events')
+    .map(([, init]) => JSON.parse(String((init as FetchInit)?.body)))
+    .find((body) => body.eventType === eventType);
+}
+
+function legacyMockJobDetailResponse() {
   vi.stubGlobal(
     'fetch',
     vi.fn().mockResolvedValue({
@@ -75,6 +187,7 @@ function mockJobDetailResponse() {
 }
 
 afterEach(() => {
+  window.localStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -116,7 +229,7 @@ describe('job pages', () => {
   });
 
   it('generates canonical and Open Graph metadata for a job detail page', async () => {
-    mockJobDetailResponse();
+    legacyMockJobDetailResponse();
 
     const metadata = (await generateMetadata({
       params: Promise.resolve({ slug: job.slug }),
@@ -157,5 +270,46 @@ describe('job pages', () => {
     expect(response.status).toBe(200);
     expect(body).toContain('Allow: /');
     expect(body).toContain('Sitemap: http://localhost:3000/sitemap.xml');
+  });
+
+  it('renders the assigned CTA text for variant A', async () => {
+    mockApplyCtaResponse('A');
+
+    render(<ApplyCtaExperiment jobId={job.id} />);
+
+    const button = screen.getByRole('button', { name: 'Apply now' });
+
+    await waitFor(() => expect(button).toBeEnabled());
+  });
+
+  it('renders the assigned CTA text for variant B', async () => {
+    mockApplyCtaResponse('B');
+
+    render(<ApplyCtaExperiment jobId={job.id} />);
+
+    expect(
+      await screen.findByRole('button', { name: 'Start your application' }),
+    ).toBeEnabled();
+  });
+
+  it('sends an APPLY_CLICK event with jobId and variant when the CTA is clicked', async () => {
+    const fetchMock = mockApplyCtaResponse('B');
+
+    render(<ApplyCtaExperiment jobId={job.id} />);
+
+    const button = await screen.findByRole('button', {
+      name: 'Start your application',
+    });
+
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+
+    await waitFor(() => {
+      expect(findEventBody(fetchMock, 'APPLY_CLICK')).toEqual({
+        eventType: 'APPLY_CLICK',
+        jobId: job.id,
+        variant: 'B',
+      });
+    });
   });
 });

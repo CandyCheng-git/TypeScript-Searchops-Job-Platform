@@ -10,6 +10,7 @@ import {
   buildJobPostingJsonLd,
   serializeJsonLd,
 } from '../../../lib/seo';
+import { ApplyCtaExperiment } from './ApplyCtaExperiment';
 
 interface JobDetailPageProps {
   params: Promise<{
@@ -106,6 +107,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
               <dd>{formatDate(job.validThrough)}</dd>
             </div>
           </dl>
+          <ApplyCtaExperiment jobId={job.id} />
         </aside>
       </section>
 
