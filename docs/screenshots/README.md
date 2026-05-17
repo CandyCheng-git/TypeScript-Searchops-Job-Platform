@@ -16,12 +16,7 @@ Do not add generated placeholders, staged/fake result images, fake CI screenshot
 | Swagger UI schema/detail view | `Swagger-UI-2.png` | Local Swagger UI at `http://localhost:5000/api-docs` | Captured |
 | Playwright E2E passing | `playwright-e2e-passed.png` | Local Docker `frontend-e2e` run | Captured |
 | curl API smoke check output | `API-check.txt` | Local curl/API smoke-check run | Captured |
-
-## Pending Evidence
-
-| Evidence | Suggested file name | Status |
-|---|---|---|
-| GitHub Actions passing CI | `github-actions-ci-passed.png` | Not captured yet |
+| GitHub Actions passing CI | `github-actions-ci-passed.png` | Captured |
 
 ## API Smoke Check Evidence
 
