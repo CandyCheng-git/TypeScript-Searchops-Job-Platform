@@ -1,0 +1,266 @@
+scripts/api-smoke-check.sh
+===== HEALTH CHECK =====
+{
+    "data": {
+        "status": "ok"
+    },
+    "meta": {
+        "timestamp": "2026-05-17T09:17:15.053Z",
+        "requestId": "82c4a38e-6e3c-4c4d-9bd5-2c6e5619154c"
+    }
+}
+===== JOB LIST CHECK =====
+{
+    "data": {
+        "jobs": [
+            {
+                "id": "cmp9jss44000lns5bpmwxb4ws",
+                "title": "Software Engineering Intern",
+                "slug": "software-engineering-intern-melbourne-xero",
+                "location": "Melbourne, VIC",
+                "category": "SOFTWARE_ENGINEERING",
+                "workMode": "ONSITE",
+                "employmentType": "INTERNSHIP",
+                "salaryMin": 58000,
+                "salaryMax": 65000,
+                "datePosted": "2026-05-08T00:00:00.000Z",
+                "validThrough": "2026-06-22T00:00:00.000Z",
+                "company": {
+                    "id": "cmp9jss3f0001ns5b3noded62",
+                    "name": "Xero",
+                    "slug": "xero",
+                    "websiteUrl": "https://www.xero.com/au"
+                }
+            },
+            {
+                "id": "cmp9jss44000kns5b2i4qwdts",
+                "title": "Part-Time UX Researcher",
+                "slug": "part-time-ux-researcher-remote-australia-xero",
+                "location": "Remote Australia",
+                "category": "DESIGN",
+                "workMode": "REMOTE",
+                "employmentType": "PART_TIME",
+                "salaryMin": 70000,
+                "salaryMax": 90000,
+                "datePosted": "2026-05-07T00:00:00.000Z",
+                "validThrough": "2026-06-19T00:00:00.000Z",
+                "company": {
+                    "id": "cmp9jss3f0001ns5b3noded62",
+                    "name": "Xero",
+                    "slug": "xero",
+                    "websiteUrl": "https://www.xero.com/au"
+                }
+            },
+            {
+                "id": "cmp9jss44000qns5bz68sqyrt",
+                "title": "Mobile Software Engineer",
+                "slug": "mobile-software-engineer-sydney-safetyculture",
+                "location": "Sydney, NSW",
+                "category": "SOFTWARE_ENGINEERING",
+                "workMode": "HYBRID",
+                "employmentType": "FULL_TIME",
+                "salaryMin": 120000,
+                "salaryMax": 150000,
+                "datePosted": "2026-05-06T00:00:00.000Z",
+                "validThrough": "2026-06-21T00:00:00.000Z",
+                "company": {
+                    "id": "cmp9jss3u0005ns5bo3tz3yeg",
+                    "name": "SafetyCulture",
+                    "slug": "safetyculture",
+                    "websiteUrl": "https://safetyculture.com"
+                }
+            }
+        ],
+        "pagination": {
+            "page": 1,
+            "limit": 3,
+            "total": 22,
+            "totalPages": 8,
+            "hasNextPage": true,
+            "hasPreviousPage": false
+        }
+    },
+    "meta": {
+        "timestamp": "2026-05-17T09:17:15.301Z",
+        "requestId": "ab150ab3-a9a0-4ff8-b89f-3a8c452f3341"
+    }
+}
+===== JOB SEARCH CHECK =====
+{
+    "data": {
+        "jobs": [
+            {
+                "id": "cmp9jss44000cns5bntem83co",
+                "title": "Software Engineering Intern",
+                "slug": "software-engineering-intern-sydney-atlassian",
+                "location": "Sydney, NSW",
+                "category": "SOFTWARE_ENGINEERING",
+                "workMode": "ONSITE",
+                "employmentType": "INTERNSHIP",
+                "salaryMin": 60000,
+                "salaryMax": 70000,
+                "datePosted": "2026-05-05T00:00:00.000Z",
+                "validThrough": "2026-06-20T00:00:00.000Z",
+                "company": {
+                    "id": "cmp9jss3n0002ns5bydwxyh3o",
+                    "name": "Atlassian",
+                    "slug": "atlassian",
+                    "websiteUrl": "https://www.atlassian.com"
+                }
+            },
+            {
+                "id": "cmp9jss44000mns5blrlqdgvt",
+                "title": "Full Stack Engineer",
+                "slug": "full-stack-engineer-melbourne-rea-group",
+                "location": "Melbourne, VIC",
+                "category": "SOFTWARE_ENGINEERING",
+                "workMode": "HYBRID",
+                "employmentType": "FULL_TIME",
+                "salaryMin": 120000,
+                "salaryMax": 155000,
+                "datePosted": "2026-05-02T00:00:00.000Z",
+                "validThrough": "2026-06-16T00:00:00.000Z",
+                "company": {
+                    "id": "cmp9jss3q0004ns5bdhb4njv3",
+                    "name": "REA Group",
+                    "slug": "rea-group",
+                    "websiteUrl": "https://www.rea-group.com"
+                }
+            },
+            {
+                "id": "cmp9jss440006ns5bbixjv2p7",
+                "title": "Backend Software Engineer",
+                "slug": "backend-software-engineer-melbourne-seek",
+                "location": "Melbourne, VIC",
+                "category": "SOFTWARE_ENGINEERING",
+                "workMode": "HYBRID",
+                "employmentType": "FULL_TIME",
+                "salaryMin": 110000,
+                "salaryMax": 145000,
+                "datePosted": "2026-05-01T00:00:00.000Z",
+                "validThrough": "2026-06-14T00:00:00.000Z",
+                "company": {
+                    "id": "cmp9jss300000ns5bs3pajyji",
+                    "name": "SEEK",
+                    "slug": "seek",
+                    "websiteUrl": "https://www.seek.com.au"
+                }
+            }
+        ],
+        "pagination": {
+            "page": 1,
+            "limit": 3,
+            "total": 3,
+            "totalPages": 1,
+            "hasNextPage": false,
+            "hasPreviousPage": false
+        }
+    },
+    "meta": {
+        "timestamp": "2026-05-17T09:17:15.347Z",
+        "requestId": "01ef0970-384e-46e9-82c1-430af9e943e7"
+    }
+}
+===== JOB DETAIL CHECK =====
+{
+    "data": {
+        "id": "cmp9jss440006ns5bbixjv2p7",
+        "title": "Backend Software Engineer",
+        "slug": "backend-software-engineer-melbourne-seek",
+        "location": "Melbourne, VIC",
+        "category": "SOFTWARE_ENGINEERING",
+        "workMode": "HYBRID",
+        "employmentType": "FULL_TIME",
+        "salaryMin": 110000,
+        "salaryMax": 145000,
+        "datePosted": "2026-05-01T00:00:00.000Z",
+        "validThrough": "2026-06-14T00:00:00.000Z",
+        "company": {
+            "id": "cmp9jss300000ns5bs3pajyji",
+            "name": "SEEK",
+            "slug": "seek",
+            "websiteUrl": "https://www.seek.com.au"
+        },
+        "description": "Build scalable backend services for job search, structured data, and marketplace reliability."
+    },
+    "meta": {
+        "timestamp": "2026-05-17T09:17:15.402Z",
+        "requestId": "9c45d947-05f9-4388-90d5-67791f73527b"
+    }
+}
+===== A/B CTA ASSIGNMENT CHECK =====
+{
+    "data": {
+        "anonymousUserId": "curl_api_check_user",
+        "experimentKey": "apply_cta_copy",
+        "variant": "B",
+        "ctaText": "Start your application"
+    },
+    "meta": {
+        "timestamp": "2026-05-17T09:17:15.477Z",
+        "requestId": "b95b7660-f9ff-48f7-af16-153fd6caae9d"
+    }
+}
+===== EVENT TRACKING CHECK =====
+{
+    "data": {
+        "eventId": "cmp9ka9pu000wne0itikerdq3",
+        "status": "recorded"
+    },
+    "meta": {
+        "timestamp": "2026-05-17T09:17:15.583Z",
+        "requestId": "a6f3d4ec-8c37-4ce0-92f6-d3b5a3bac3c7"
+    }
+}
+{
+    "data": {
+        "eventId": "cmp9ka9rt000yne0iq4ca7guv",
+        "status": "recorded"
+    },
+    "meta": {
+        "timestamp": "2026-05-17T09:17:15.645Z",
+        "requestId": "9526b070-3b08-4174-8aab-11acf2694cd7"
+    }
+}
+===== ANALYTICS CHECK =====
+{
+    "data": {
+        "totalJobViews": 4,
+        "totalApplyClicks": 4,
+        "applyClickThroughRate": 1,
+        "topSearchedKeywords": [],
+        "mostViewedJobs": [
+            {
+                "jobId": "cmp9jss440006ns5bbixjv2p7",
+                "title": "Backend Software Engineer",
+                "slug": "backend-software-engineer-melbourne-seek",
+                "views": 3
+            },
+            {
+                "jobId": "cmp9jss44000lns5bpmwxb4ws",
+                "title": "Software Engineering Intern",
+                "slug": "software-engineering-intern-melbourne-xero",
+                "views": 1
+            }
+        ],
+        "conversionByVariant": [
+            {
+                "variant": "A",
+                "views": 3,
+                "applyClicks": 3,
+                "clickThroughRate": 1
+            },
+            {
+                "variant": "B",
+                "views": 1,
+                "applyClicks": 1,
+                "clickThroughRate": 1
+            }
+        ]
+    },
+    "meta": {
+        "timestamp": "2026-05-17T09:17:15.726Z",
+        "requestId": "d43f9e23-df2d-437b-8c57-7621e7cde86c"
+    }
+}
+===== API SMOKE CHECK PASSED =====

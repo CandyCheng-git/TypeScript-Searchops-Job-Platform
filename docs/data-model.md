@@ -2,14 +2,14 @@
 
 ## Overview
 
-SearchOps uses PostgreSQL with Prisma. Phase 2 implements only the database foundation:
+SearchOps uses PostgreSQL with Prisma. Phase 2 introduced the database foundation:
 
 - Prisma schema
 - persisted migrations
 - seed data
 - direct Prisma integration tests
 
-The model supports job listings, company relationships, future search and filtering, event tracking, and lightweight anonymous experiment assignment. It deliberately does not include authentication, applications, saved jobs, admin workflows, analytics endpoints, or a full experiment-management model.
+The model supports job listings, company relationships, search and filtering, event tracking, analytics summaries, and lightweight anonymous experiment assignment. It deliberately does not include authentication, applications, saved jobs, admin workflows, or a full experiment-management model.
 
 ## Models
 
@@ -195,7 +195,7 @@ The `Job` indexes support future `/api/jobs` filtering and sorting:
 - `employmentType` supports full-time, contract, internship, part-time, and casual filters.
 - `datePosted` supports recent-first sorting.
 
-The `Event` indexes support future event-tracking and analytics:
+The `Event` indexes support implemented event tracking and analytics summaries:
 
 - `eventType` supports counts for job views, apply clicks, searches, and filter usage.
 - `jobId` supports job-level funnel reporting.
@@ -242,12 +242,9 @@ These are local development integration tests against the Docker PostgreSQL data
 
 ## Out Of Scope
 
-Phase 2 does not implement:
+The data model still does not implement:
 
-- job APIs
-- frontend pages
 - authentication
-- analytics endpoints
-- A/B testing logic
 - a full `Experiment` model
 - full-text search indexes
+- applications or saved jobs

@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: searchops_test
+          POSTGRES_USER: searchops
+          POSTGRES_PASSWORD: searchops
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U searchops -d searchops_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://searchops:searchops@localhost:5432/searchops_test
+      NEXT_TELEMETRY_DISABLED: 1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Backend install
+        working-directory: backend
+        run: npm ci
+
+      - name: Backend Prisma generate
+        working-directory: backend
+        run: npx prisma generate
+
+      - name: Backend Prisma migrate deploy
+        working-directory: backend
+        run: npx prisma migrate deploy
+
+      - name: Backend seed
+        working-directory: backend
+        run: npx prisma db seed
+
+      - name: Backend lint
+        working-directory: backend
+        run: npm run lint
+
+      - name: Backend tests
+        working-directory: backend
+        run: npm test
+
+      - name: Backend build
+        working-directory: backend
+        run: npm run build
+
+      - name: Frontend install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Frontend tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Frontend build
+        working-directory: frontend
+        env:
+          BACKEND_API_URL: http://localhost:5000
+          FRONTEND_SITE_URL: http://localhost:3000
+        run: npm run build
+
+      - name: Install Playwright browsers
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Start backend for E2E
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          PORT: 5000
+        run: |
+          npm start > ../backend-e2e.log 2>&1 &
+          echo $! > ../backend-e2e.pid
+
+      - name: Wait for backend
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost:5000/health > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat backend-e2e.log
+          exit 1
+
+      - name: Start frontend for E2E
+        working-directory: frontend
+        env:
+          BACKEND_API_URL: http://localhost:5000
+          FRONTEND_SITE_URL: http://localhost:3000
+          PORT: 3000
+        run: |
+          npm start > ../frontend-e2e.log 2>&1 &
+          echo $! > ../frontend-e2e.pid
+
+      - name: Wait for frontend
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost:3000/jobs > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat frontend-e2e.log
+          exit 1
+
+      - name: Playwright E2E test
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_BASE_URL: http://localhost:3000
+        run: npm run test:e2e
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+            backend-e2e.log
+            frontend-e2e.log
+          if-no-files-found: ignore

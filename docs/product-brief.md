@@ -18,13 +18,13 @@ Job listing platforms need:
 **Primary:** Job seekers searching and viewing job listings  
 **Secondary:** Recruiters and job publishers listing open roles
 
-## Success Metrics (Version 1)
+## Demonstrated Signals (Version 1)
 
-- **SEO:** Pages rank and are crawlable (Google indexing verified)
-- **Search latency:** 95th percentile ≤ 500ms for search queries
-- **Conversion:** Track view-to-apply funnel
-- **Reliability:** 99.5% uptime with automated incident detection
-- **Code quality:** >80% test coverage on critical paths
+- **SEO:** Local pages are crawlable and include metadata, sitemap, robots, and JobPosting JSON-LD
+- **Search:** API supports keyword search, filters, sorting, and pagination over seeded data
+- **Conversion:** View-to-apply funnel events are tracked locally
+- **Reliability:** Health checks, JSON logs, metrics, and a local latency simulation are implemented
+- **Code quality:** Backend, frontend, and Playwright checks run in CI
 
 ## Core Capabilities
 
@@ -34,17 +34,18 @@ Job listing platforms need:
 | Search & filter API | v1 | Full-text and faceted search on job properties |
 | Event tracking | v1 | View, apply, and conversion events for analytics |
 | A/B testing framework | v1 | Test apply-button wording and messaging |
-| Automated testing | v1 | Unit, integration, and e2e coverage |
+| Automated testing | v1 | Unit, integration, and Playwright E2E coverage |
 | Health monitoring | v1 | Structured logs, metrics, and latency tracking |
 | Incident response | v1 | Runbooks and simulation for common scenarios |
 
 ## Out of Scope (Version 1)
 
-- **Authentication/authorization** — Single-tenant public read only
-- **AI recommendations** — No personalization engine
-- **Resume parsing** — Manual job applications via form
-- **Admin dashboard** — No content management UI
-- **Payment/billing** — No marketplace transactions
+- **Authentication/authorization** - single-tenant public read only
+- **AI recommendations** - no personalization engine
+- **Resume parsing** - no resume handling
+- **Admin dashboard** - no content management UI
+- **Payment/billing** - no marketplace transactions
+- **Production deployment** - local Docker Compose is the supported demo path
 
 ## Technical Hypothesis
 

@@ -2,6 +2,11 @@
 
 SearchOps Phase 6 adds small, local-friendly backend observability. It does not add a production monitoring stack.
 
+Phase 7 keeps this scope unchanged and documents the implemented `/metrics`
+endpoint in OpenAPI and README. CI verifies the endpoint through backend tests;
+it does not provision Prometheus, Grafana, tracing, alerting, or production log
+aggregation.
+
 ## Implemented In Phase 6
 
 ### Structured Backend Logs

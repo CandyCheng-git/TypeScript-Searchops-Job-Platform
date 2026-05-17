@@ -40,6 +40,10 @@ Events are sent to:
 POST /api/events
 ```
 
+Phase 7 adds a Playwright E2E test for the browser path from `/jobs` to a job
+detail page and through an apply CTA click. The test accepts either variant copy
+so it does not depend on a specific A/B assignment.
+
 ## Analysis
 
 The lightweight analytics endpoint:
