@@ -18,8 +18,8 @@ services:
 
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: searchops-api
     depends_on:
       postgres:
@@ -36,6 +36,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        BACKEND_API_URL: http://backend:5000
+        FRONTEND_SITE_URL: http://localhost:3000
     container_name: searchops-frontend
     depends_on:
       - backend

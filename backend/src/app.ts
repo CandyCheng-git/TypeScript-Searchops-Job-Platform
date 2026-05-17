@@ -6,6 +6,7 @@ import { requestLogger } from './middleware/requestLogger.js';
 import { requestMetrics } from './middleware/requestMetrics.js';
 import { simulatedLatency } from './middleware/simulatedLatency.js';
 import analyticsRouter from './routes/analytics.js';
+import apiDocsRouter from './routes/apiDocs.js';
 import eventsRouter from './routes/events.js';
 import experimentsRouter from './routes/experiments.js';
 import healthRouter from './routes/health.js';
@@ -34,6 +35,7 @@ export function createApp(): Express {
   app.use(requestLogger);
 
   // Routes
+  app.use('/api-docs', apiDocsRouter);
   app.use('/metrics', metricsRouter);
   app.use('/health', healthRouter);
   app.use('/api/jobs', simulatedLatency, jobsRouter);

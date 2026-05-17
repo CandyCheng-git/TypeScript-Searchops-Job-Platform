@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "SearchOps",
+    "description": "Local SearchOps API checks. Postman is optional and is not required by CI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "jobSlug",
+      "value": "backend-software-engineer-melbourne-seek"
+    },
+    {
+      "key": "jobId",
+      "value": "replace-with-real-job-id"
+    },
+    {
+      "key": "anonymousUserId",
+      "value": "anon_postman_demo"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "GET /metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/metrics"
+      }
+    },
+    {
+      "name": "GET /api/jobs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs?limit=3"
+      }
+    },
+    {
+      "name": "GET /api/jobs/:slug",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs/{{jobSlug}}"
+      }
+    },
+    {
+      "name": "POST /api/events",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventType\": \"JOB_VIEW\",\n  \"jobId\": \"{{jobId}}\",\n  \"variant\": \"A\"\n}"
+        },
+        "url": "{{baseUrl}}/api/events"
+      }
+    },
+    {
+      "name": "GET /api/analytics/summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/analytics/summary"
+      }
+    },
+    {
+      "name": "POST /api/experiments/apply-cta-assignment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"anonymousUserId\": \"{{anonymousUserId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/experiments/apply-cta-assignment"
+      }
+    }
+  ]
+}

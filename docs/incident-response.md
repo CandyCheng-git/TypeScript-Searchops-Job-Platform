@@ -8,6 +8,10 @@ Simulated search latency caused by an intentionally enabled local delay flag.
 
 This Phase 6 runbook is a local incident simulation. It does not describe a real production outage, real alerting, distributed tracing, log aggregation, Grafana, or a Prometheus server.
 
+Phase 7 adds CI, OpenAPI/Swagger documentation, and Playwright E2E coverage, but
+it does not change the incident simulation mechanism or claim production
+incident-response readiness.
+
 The implemented incident mechanism is an intentionally gated delay on `GET /api/jobs`.
 
 The simulation only works when:

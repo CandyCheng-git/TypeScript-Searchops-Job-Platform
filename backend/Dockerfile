@@ -4,11 +4,12 @@ WORKDIR /app
 
 ENV DATABASE_URL=postgresql://searchops:searchops@postgres:5432/searchops_dev
 
-COPY package.json package-lock.json ./
+COPY backend/package.json backend/package-lock.json ./
 
 RUN npm ci
 
-COPY . .
+COPY backend/ .
+COPY docs/openapi.yaml ./docs/openapi.yaml
 
 RUN npx prisma generate
 

@@ -1,128 +1,86 @@
 openapi: 3.0.3
 info:
-  title: SearchOps Phase 3 Job API
+  title: SearchOps Job Platform API
   version: 1.0.0
-  description: Public job listing, search/filtering, pagination, and job detail endpoints implemented in Phase 3.
+  description: >
+    Local portfolio API for job discovery, SEO-ready job pages, event tracking,
+    lightweight apply CTA experimentation, analytics summary data, health checks,
+    and Prometheus-style metrics.
 servers:
   - url: http://localhost:5000
-    description: Local Docker Compose API
+    description: Local backend API
 tags:
+  - name: Infrastructure
+    description: Health and operational endpoints.
   - name: Jobs
-    description: Public job discovery endpoints
+    description: Public job discovery endpoints.
+  - name: Events
+    description: Product event tracking.
+  - name: Analytics
+    description: Lightweight portfolio analytics.
+  - name: Experiments
+    description: Anonymous apply CTA assignment.
 paths:
+  /health:
+    get:
+      tags:
+        - Infrastructure
+      summary: Check backend health
+      operationId: getHealth
+      responses:
+        '200':
+          description: Backend is running.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              examples:
+                ok:
+                  value:
+                    data:
+                      status: ok
+                    meta:
+                      timestamp: '2026-05-11T06:30:00.000Z'
+                      requestId: req_abc123
+  /metrics:
+    get:
+      tags:
+        - Infrastructure
+      summary: Return Prometheus-style metrics
+      description: This endpoint returns text/plain metrics and does not use the JSON API envelope.
+      operationId: getMetrics
+      responses:
+        '200':
+          description: Prometheus-style metrics text.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: |
+                # HELP http_requests_total Total HTTP requests.
+                # TYPE http_requests_total counter
+                http_requests_total{method="GET",route="/health",statusCode="200"} 1
+                http_request_duration_ms_count{method="GET",route="/health",statusCode="200"} 1
+                search_latency_simulation_total{route="/api/jobs"} 1
   /api/jobs:
     get:
       tags:
         - Jobs
       summary: List, search, filter, sort, and paginate jobs
-      description: >
-        Returns a paginated list of jobs. Keyword search uses case-insensitive contains matching
-        across job title, description, location, company name, and company slug. Salary filters use
-        job-seeker range matching: salaryMin matches jobs whose salaryMax is greater than or equal
-        to salaryMin, and salaryMax matches jobs whose salaryMin is less than or equal to salaryMax.
-        Jobs with nullable salary values are included only when no salary filter is applied.
       operationId: listJobs
       parameters:
-        - name: q
-          in: query
-          required: false
-          description: Keyword search. Trimmed before use; empty values behave the same as no keyword search.
-          schema:
-            type: string
-          example: backend
-        - name: keyword
-          in: query
-          required: false
-          description: Optional alias for q. If both q and keyword are provided, q is used.
-          schema:
-            type: string
-          example: backend
-        - name: location
-          in: query
-          required: false
-          description: Case-insensitive partial location filter.
-          schema:
-            type: string
-          example: Melbourne
-        - name: workMode
-          in: query
-          required: false
-          description: Work mode filter. Must match the Prisma WorkMode enum exactly.
-          schema:
-            $ref: '#/components/schemas/WorkMode'
-          example: HYBRID
-        - name: category
-          in: query
-          required: false
-          description: Job category filter. Must match the Prisma JobCategory enum exactly.
-          schema:
-            $ref: '#/components/schemas/JobCategory'
-          example: SOFTWARE_ENGINEERING
-        - name: employmentType
-          in: query
-          required: false
-          description: Employment type filter. Must match the Prisma EmploymentType enum exactly.
-          schema:
-            $ref: '#/components/schemas/EmploymentType'
-          example: FULL_TIME
-        - name: company
-          in: query
-          required: false
-          description: Case-insensitive partial filter across company name and company slug.
-          schema:
-            type: string
-          example: seek
-        - name: salaryMin
-          in: query
-          required: false
-          description: Positive integer lower salary bound. Returns jobs whose salaryMax is greater than or equal to this value.
-          schema:
-            type: integer
-            format: int32
-            minimum: 1
-          example: 120000
-        - name: salaryMax
-          in: query
-          required: false
-          description: Positive integer upper salary bound. Returns jobs whose salaryMin is less than or equal to this value.
-          schema:
-            type: integer
-            format: int32
-            minimum: 1
-          example: 160000
-        - name: page
-          in: query
-          required: false
-          description: Positive integer page number.
-          schema:
-            type: integer
-            format: int32
-            minimum: 1
-            default: 1
-          example: 1
-        - name: limit
-          in: query
-          required: false
-          description: Positive integer page size. Maximum is 100.
-          schema:
-            type: integer
-            format: int32
-            minimum: 1
-            maximum: 100
-            default: 20
-          example: 20
-        - name: sort
-          in: query
-          required: false
-          description: Sort order. Defaults to recent.
-          schema:
-            type: string
-            enum:
-              - recent
-              - salary_desc
-              - salary_asc
-            default: recent
-          example: recent
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/Keyword'
+        - $ref: '#/components/parameters/Location'
+        - $ref: '#/components/parameters/WorkMode'
+        - $ref: '#/components/parameters/Category'
+        - $ref: '#/components/parameters/EmploymentType'
+        - $ref: '#/components/parameters/Company'
+        - $ref: '#/components/parameters/SalaryMin'
+        - $ref: '#/components/parameters/SalaryMax'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
       responses:
         '200':
           description: Jobs returned successfully.
@@ -130,96 +88,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/JobsListResponse'
-              examples:
-                default:
-                  summary: Paginated job list
-                  value:
-                    data:
-                      jobs:
-                        - id: clxjob001
-                          title: Backend Software Engineer
-                          slug: backend-software-engineer-melbourne-seek
-                          company:
-                            id: clxcompany001
-                            name: SEEK
-                            slug: seek
-                            websiteUrl: https://www.seek.com.au
-                          location: Melbourne, VIC
-                          category: SOFTWARE_ENGINEERING
-                          workMode: HYBRID
-                          employmentType: FULL_TIME
-                          salaryMin: 110000
-                          salaryMax: 145000
-                          datePosted: '2026-05-01T00:00:00.000Z'
-                          validThrough: '2026-06-14T00:00:00.000Z'
-                      pagination:
-                        page: 1
-                        limit: 20
-                        total: 22
-                        totalPages: 2
-                        hasNextPage: true
-                        hasPreviousPage: false
-                    meta:
-                      timestamp: '2026-05-11T06:30:00.000Z'
-                      requestId: req_abc123
         '400':
           description: Invalid query parameter.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-              examples:
-                invalidEnum:
-                  summary: Invalid enum value
-                  value:
-                    error:
-                      code: VALIDATION_ERROR
-                      message: Invalid query parameter
-                      details:
-                        - field: workMode
-                          message: 'workMode must be one of: ONSITE, HYBRID, REMOTE'
-                    meta:
-                      timestamp: '2026-05-11T06:30:00.000Z'
-                      requestId: req_abc123
-                invalidLimit:
-                  summary: Limit exceeds maximum
-                  value:
-                    error:
-                      code: VALIDATION_ERROR
-                      message: Invalid query parameter
-                      details:
-                        - field: limit
-                          message: limit must be less than or equal to 100
-                    meta:
-                      timestamp: '2026-05-11T06:30:00.000Z'
-                      requestId: req_abc123
-                invalidSalaryRange:
-                  summary: salaryMax is lower than salaryMin
-                  value:
-                    error:
-                      code: VALIDATION_ERROR
-                      message: Invalid query parameter
-                      details:
-                        - field: salaryMax
-                          message: salaryMax must be greater than or equal to salaryMin
-                    meta:
-                      timestamp: '2026-05-11T06:30:00.000Z'
-                      requestId: req_abc123
         '500':
           description: Server error.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-              examples:
-                internalError:
-                  $ref: '#/components/examples/InternalError'
   /api/jobs/{slug}:
     get:
       tags:
         - Jobs
       summary: Get a job by SEO-friendly slug
-      description: Fetches one public job listing by slug.
       operationId: getJobBySlug
       parameters:
         - name: slug
@@ -237,69 +122,221 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/JobDetailResponse'
-              examples:
-                default:
-                  summary: Job detail
-                  value:
-                    data:
-                      id: clxjob001
-                      title: Backend Software Engineer
-                      slug: backend-software-engineer-melbourne-seek
-                      description: Build scalable backend services for job search, structured data, and marketplace reliability.
-                      location: Melbourne, VIC
-                      category: SOFTWARE_ENGINEERING
-                      workMode: HYBRID
-                      employmentType: FULL_TIME
-                      salaryMin: 110000
-                      salaryMax: 145000
-                      datePosted: '2026-05-01T00:00:00.000Z'
-                      validThrough: '2026-06-14T00:00:00.000Z'
-                      company:
-                        id: clxcompany001
-                        name: SEEK
-                        slug: seek
-                        websiteUrl: https://www.seek.com.au
-                    meta:
-                      timestamp: '2026-05-11T06:30:00.000Z'
-                      requestId: req_abc123
         '404':
           description: Job slug not found.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-              examples:
-                notFound:
-                  summary: Unknown job slug
-                  value:
-                    error:
-                      code: NOT_FOUND
-                      message: Job not found
-                      details: []
-                    meta:
-                      timestamp: '2026-05-11T06:30:00.000Z'
-                      requestId: req_abc123
         '500':
           description: Server error.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-              examples:
-                internalError:
-                  $ref: '#/components/examples/InternalError'
+  /api/events:
+    post:
+      tags:
+        - Events
+      summary: Record a product event
+      operationId: createEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEventRequest'
+            examples:
+              jobView:
+                value:
+                  eventType: JOB_VIEW
+                  jobId: clxjob001
+                  variant: A
+              search:
+                value:
+                  eventType: SEARCH_PERFORMED
+                  searchTerm: backend
+      responses:
+        '201':
+          description: Event recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateEventResponse'
+        '400':
+          description: Invalid event payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Referenced job was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/analytics/summary:
+    get:
+      tags:
+        - Analytics
+      summary: Return lightweight analytics summary
+      operationId: getAnalyticsSummary
+      responses:
+        '200':
+          description: Analytics summary returned successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSummaryResponse'
+        '500':
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/experiments/apply-cta-assignment:
+    post:
+      tags:
+        - Experiments
+      summary: Return an anonymous apply CTA assignment
+      operationId: getApplyCtaAssignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyCtaAssignmentRequest'
+            example:
+              anonymousUserId: anon_demo_user
+      responses:
+        '200':
+          description: Assignment returned successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplyCtaAssignmentResponse'
+        '400':
+          description: Invalid assignment payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
-  examples:
-    InternalError:
-      summary: Internal error
-      value:
-        error:
-          code: INTERNAL_ERROR
-          message: Internal server error
-          details: []
-        meta:
-          timestamp: '2026-05-11T06:30:00.000Z'
-          requestId: req_abc123
+  parameters:
+    Q:
+      name: q
+      in: query
+      required: false
+      description: Keyword search. If q and keyword are both provided, q wins.
+      schema:
+        type: string
+      example: backend
+    Keyword:
+      name: keyword
+      in: query
+      required: false
+      description: Optional alias for q.
+      schema:
+        type: string
+      example: backend
+    Location:
+      name: location
+      in: query
+      required: false
+      description: Case-insensitive partial location filter.
+      schema:
+        type: string
+      example: Melbourne
+    WorkMode:
+      name: workMode
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/WorkMode'
+      example: HYBRID
+    Category:
+      name: category
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/JobCategory'
+      example: SOFTWARE_ENGINEERING
+    EmploymentType:
+      name: employmentType
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/EmploymentType'
+      example: FULL_TIME
+    Company:
+      name: company
+      in: query
+      required: false
+      description: Case-insensitive partial filter across company name and company slug.
+      schema:
+        type: string
+      example: seek
+    SalaryMin:
+      name: salaryMin
+      in: query
+      required: false
+      description: Returns jobs whose salaryMax is greater than or equal to this value.
+      schema:
+        type: integer
+        minimum: 1
+      example: 120000
+    SalaryMax:
+      name: salaryMax
+      in: query
+      required: false
+      description: Returns jobs whose salaryMin is less than or equal to this value.
+      schema:
+        type: integer
+        minimum: 1
+      example: 160000
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      example: 1
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      example: 20
+    Sort:
+      name: sort
+      in: query
+      required: false
+      schema:
+        type: string
+        enum:
+          - recent
+          - salary_desc
+          - salary_asc
+        default: recent
+      example: recent
   schemas:
     ApiMeta:
       type: object
@@ -310,7 +347,6 @@ components:
         timestamp:
           type: string
           format: date-time
-          example: '2026-05-11T06:30:00.000Z'
         requestId:
           type: string
           example: req_abc123
@@ -327,10 +363,10 @@ components:
       properties:
         field:
           type: string
-          example: limit
+          example: jobId
         message:
           type: string
-          example: limit must be less than or equal to 100
+          example: jobId is required for JOB_VIEW
     ErrorBody:
       type: object
       required:
@@ -342,7 +378,7 @@ components:
           $ref: '#/components/schemas/ErrorCode'
         message:
           type: string
-          example: Invalid query parameter
+          example: Invalid event payload
         details:
           type: array
           items:
@@ -355,6 +391,23 @@ components:
       properties:
         error:
           $ref: '#/components/schemas/ErrorBody'
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+    HealthResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: object
+          required:
+            - status
+          properties:
+            status:
+              type: string
+              enum:
+                - ok
         meta:
           $ref: '#/components/schemas/ApiMeta'
     WorkMode:
@@ -380,6 +433,18 @@ components:
         - PRODUCT
         - DESIGN
         - CYBERSECURITY
+    EventType:
+      type: string
+      enum:
+        - JOB_VIEW
+        - APPLY_CLICK
+        - SEARCH_PERFORMED
+        - FILTER_USED
+    ExperimentVariant:
+      type: string
+      enum:
+        - A
+        - B
     Company:
       type: object
       required:
@@ -400,7 +465,6 @@ components:
         websiteUrl:
           type: string
           nullable: true
-          format: uri
           example: https://www.seek.com.au
     JobListItem:
       type: object
@@ -408,7 +472,6 @@ components:
         - id
         - title
         - slug
-        - company
         - location
         - category
         - workMode
@@ -417,6 +480,7 @@ components:
         - salaryMax
         - datePosted
         - validThrough
+        - company
       properties:
         id:
           type: string
@@ -427,8 +491,6 @@ components:
         slug:
           type: string
           example: backend-software-engineer-melbourne-seek
-        company:
-          $ref: '#/components/schemas/Company'
         location:
           type: string
           example: Melbourne, VIC
@@ -441,12 +503,10 @@ components:
         salaryMin:
           type: integer
           nullable: true
-          format: int32
           example: 110000
         salaryMax:
           type: integer
           nullable: true
-          format: int32
           example: 145000
         datePosted:
           type: string
@@ -457,6 +517,8 @@ components:
           nullable: true
           format: date-time
           example: '2026-06-14T00:00:00.000Z'
+        company:
+          $ref: '#/components/schemas/Company'
     JobDetail:
       allOf:
         - $ref: '#/components/schemas/JobListItem'
@@ -479,23 +541,19 @@ components:
       properties:
         page:
           type: integer
-          format: int32
           minimum: 1
           example: 1
         limit:
           type: integer
-          format: int32
           minimum: 1
           maximum: 100
           example: 20
         total:
           type: integer
-          format: int32
           minimum: 0
           example: 22
         totalPages:
           type: integer
-          format: int32
           minimum: 0
           example: 2
         hasNextPage:
@@ -534,5 +592,173 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/JobDetail'
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+    CreateEventRequest:
+      type: object
+      required:
+        - eventType
+      properties:
+        eventType:
+          $ref: '#/components/schemas/EventType'
+        jobId:
+          type: string
+          description: Required for JOB_VIEW and APPLY_CLICK.
+        variant:
+          $ref: '#/components/schemas/ExperimentVariant'
+        searchTerm:
+          type: string
+          description: Optional keyword for search and filter events.
+    CreateEventResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: object
+          required:
+            - eventId
+            - status
+          properties:
+            eventId:
+              type: string
+              example: clxevent001
+            status:
+              type: string
+              enum:
+                - recorded
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+    TopSearchedKeyword:
+      type: object
+      required:
+        - searchTerm
+        - count
+      properties:
+        searchTerm:
+          type: string
+          example: backend
+        count:
+          type: integer
+          minimum: 0
+          example: 3
+    MostViewedJob:
+      type: object
+      required:
+        - jobId
+        - title
+        - slug
+        - views
+      properties:
+        jobId:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        views:
+          type: integer
+          minimum: 0
+    VariantConversion:
+      type: object
+      required:
+        - variant
+        - views
+        - applyClicks
+        - clickThroughRate
+      properties:
+        variant:
+          $ref: '#/components/schemas/ExperimentVariant'
+        views:
+          type: integer
+          minimum: 0
+        applyClicks:
+          type: integer
+          minimum: 0
+        clickThroughRate:
+          type: number
+          format: float
+          example: 0.25
+    AnalyticsSummaryData:
+      type: object
+      required:
+        - totalJobViews
+        - totalApplyClicks
+        - applyClickThroughRate
+        - topSearchedKeywords
+        - mostViewedJobs
+        - conversionByVariant
+      properties:
+        totalJobViews:
+          type: integer
+          minimum: 0
+        totalApplyClicks:
+          type: integer
+          minimum: 0
+        applyClickThroughRate:
+          type: number
+          format: float
+        topSearchedKeywords:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopSearchedKeyword'
+        mostViewedJobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/MostViewedJob'
+        conversionByVariant:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantConversion'
+    AnalyticsSummaryResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          $ref: '#/components/schemas/AnalyticsSummaryData'
+        meta:
+          $ref: '#/components/schemas/ApiMeta'
+    ApplyCtaAssignmentRequest:
+      type: object
+      required:
+        - anonymousUserId
+      properties:
+        anonymousUserId:
+          type: string
+          minLength: 1
+          example: anon_demo_user
+    ApplyCtaAssignmentData:
+      type: object
+      required:
+        - anonymousUserId
+        - experimentKey
+        - variant
+        - ctaText
+      properties:
+        anonymousUserId:
+          type: string
+          example: anon_demo_user
+        experimentKey:
+          type: string
+          enum:
+            - apply_cta_copy
+        variant:
+          $ref: '#/components/schemas/ExperimentVariant'
+        ctaText:
+          type: string
+          enum:
+            - Apply now
+            - Start your application
+    ApplyCtaAssignmentResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          $ref: '#/components/schemas/ApplyCtaAssignmentData'
         meta:
           $ref: '#/components/schemas/ApiMeta'
