@@ -219,7 +219,7 @@ Screenshot and verification evidence is stored under `docs/screenshots/`.
 | Swagger UI schema/detail view | `docs/screenshots/Swagger-UI-2.png` | Captured |
 | Playwright E2E passing | `docs/screenshots/playwright-e2e-passed.png` | Captured |
 | curl API smoke check output | `docs/screenshots/API-check.txt` | Captured |
-| GitHub Actions passing CI | `docs/screenshots/github-actions-ci-passed.png` | Not captured yet |
+| GitHub Actions passing CI | `docs/screenshots/github-actions-ci-passed.png` | Captured |
 
 Evidence checklist: `docs/screenshots/README.md`
 
