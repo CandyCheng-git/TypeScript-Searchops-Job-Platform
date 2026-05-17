@@ -9,8 +9,9 @@ A cloud-native TypeScript project demonstrating how public job pages can be buil
 - Phase 3 complete: public job listing, search/filtering, sorting, pagination, and job detail APIs under `/api`.
 - Phase 4 complete: Next.js App Router frontend with crawlable public job listing/detail pages, SEO metadata, JobPosting JSON-LD, `sitemap.xml`, and `robots.txt`.
 - Phase 5 complete: event tracking, analytics summary, and lightweight anonymous A/B assignment for apply CTA copy.
+- Phase 6 complete: backend Pino JSON logs, request duration logging, Prometheus-style `/metrics`, and a controlled local-only search latency simulation.
 
-Phase 5 does not include authentication, analytics dashboards, a full experiment model, production experimentation tooling, metrics, or observability.
+Phase 6 does not include Grafana, a Prometheus server, OpenTelemetry tracing, CloudWatch, alerting, log aggregation, production dashboards, authentication, rate limiting, deployment tooling, or a full-text search index.
 
 ## Tech Stack
 
@@ -153,6 +154,7 @@ The current test suite includes:
 - Phase 3 Supertest API integration tests for `GET /api/jobs` and `GET /api/jobs/:slug`
 - Phase 4 frontend tests for listing rendering, detail rendering, JobPosting JSON-LD, canonical metadata, sitemap output, and robots.txt output
 - Phase 5 tests for event recording, analytics calculations, deterministic assignment, and apply CTA tracking
+- Phase 6 tests for `/metrics`, HTTP metrics, error metrics, and local-only search latency simulation guards
 
 The project does not introduce a separate test database yet. These are local development integration tests against the Docker Compose PostgreSQL service.
 
@@ -162,6 +164,7 @@ Current infrastructure endpoint:
 
 ```http
 GET /health
+GET /metrics
 ```
 
 Current response shape:
@@ -178,6 +181,16 @@ Current response shape:
 }
 ```
 
+Metrics response shape:
+
+```txt
+http_requests_total{method="GET",route="/health",statusCode="200"} 1
+http_request_duration_ms_count{method="GET",route="/health",statusCode="200"} 1
+search_latency_simulation_total{route="/api/jobs"} 1
+```
+
+`GET /metrics` returns Prometheus-style text and does not use the product API JSON envelope.
+
 Current product API endpoints are mounted under `/api`:
 
 ```http
@@ -192,7 +205,7 @@ Future planned product APIs:
 
 - none currently
 
-Metrics, authentication, dashboards, and production experimentation remain out of scope for Phase 5.
+Tracing, alerting, dashboards, log aggregation, authentication, rate limiting, and production experimentation remain out of scope.
 
 ## Phase 3 Job API Examples
 
@@ -286,6 +299,49 @@ View the lightweight analytics summary:
 ```bash
 curl http://localhost:5000/api/analytics/summary
 ```
+
+## Phase 6 Observability and Incident Simulation Examples
+
+Check health and metrics:
+
+```bash
+curl http://localhost:5000/health
+curl http://localhost:5000/metrics
+```
+
+The metrics endpoint returns Prometheus-style text, including:
+
+```txt
+http_requests_total
+http_errors_total
+http_request_duration_ms
+search_latency_simulation_total
+```
+
+Run the backend locally with the controlled incident simulation enabled:
+
+```bash
+docker compose up -d postgres
+docker compose build backend
+docker compose run --rm backend sh -lc "npx prisma migrate deploy && npx prisma db seed"
+docker compose run --rm --service-ports -e NODE_ENV=development -e ENABLE_INCIDENT_SIMULATION=true backend sh -lc "npm run dev"
+```
+
+In another terminal, trigger a simulated slow `GET /api/jobs` request:
+
+```bash
+curl "http://localhost:5000/api/jobs?q=backend&limit=3&simulateSlowSearch=true"
+curl -H "x-searchops-simulate-latency-ms: 1200" "http://localhost:5000/api/jobs?q=backend&limit=3"
+```
+
+The delay is local-only, ignored in production, and capped at `3000ms`.
+
+Expected observable signals:
+
+- JSON log: `search latency simulation triggered` with `requestId`, `route`, and `delayMs`
+- JSON request log: `slow request completed` with `durationMs`
+- metric: `search_latency_simulation_total{route="/api/jobs"}`
+- metric: increased `http_request_duration_ms` for `route="/api/jobs"`
 
 ## Useful Docker Commands
 
