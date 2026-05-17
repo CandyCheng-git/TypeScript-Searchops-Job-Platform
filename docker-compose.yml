@@ -48,6 +48,17 @@ services:
       NEXT_TELEMETRY_DISABLED: 1
     ports:
       - "3000:3000"
+      
+  frontend-e2e:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.e2e
+    container_name: searchops-frontend-e2e
+    depends_on:
+      - frontend
+    environment:
+      PLAYWRIGHT_BASE_URL: http://frontend:3000
+      NEXT_TELEMETRY_DISABLED: 1
 
 volumes:
   postgres_data:
