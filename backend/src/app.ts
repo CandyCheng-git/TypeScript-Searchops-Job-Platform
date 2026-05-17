@@ -1,11 +1,16 @@
 import express, { Express, Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { HttpError } from './errors/httpError.js';
+import { logger } from './logger.js';
+import { requestLogger } from './middleware/requestLogger.js';
+import { requestMetrics } from './middleware/requestMetrics.js';
+import { simulatedLatency } from './middleware/simulatedLatency.js';
 import analyticsRouter from './routes/analytics.js';
 import eventsRouter from './routes/events.js';
 import experimentsRouter from './routes/experiments.js';
 import healthRouter from './routes/health.js';
 import jobsRouter from './routes/jobs.js';
+import metricsRouter from './routes/metrics.js';
 import { sendError } from './utils/apiResponse.js';
 
 export function createApp(): Express {
@@ -25,9 +30,13 @@ export function createApp(): Express {
     next();
   });
 
+  app.use(requestMetrics);
+  app.use(requestLogger);
+
   // Routes
+  app.use('/metrics', metricsRouter);
   app.use('/health', healthRouter);
-  app.use('/api/jobs', jobsRouter);
+  app.use('/api/jobs', simulatedLatency, jobsRouter);
   app.use('/api/events', eventsRouter);
   app.use('/api/analytics', analyticsRouter);
   app.use('/api/experiments', experimentsRouter);
@@ -44,7 +53,15 @@ export function createApp(): Express {
       return;
     }
 
-    console.error('Unhandled error:', err);
+    logger.error(
+      {
+        err,
+        requestId: req.requestId,
+        method: req.method,
+        path: req.originalUrl,
+      },
+      'unhandled request error',
+    );
     sendError(req, res, 500, 'INTERNAL_ERROR', 'Internal server error');
   });
 

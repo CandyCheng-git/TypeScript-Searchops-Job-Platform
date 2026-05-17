@@ -26,7 +26,8 @@ services:
         condition: service_healthy
     environment:
       PORT: 5000
-      NODE_ENV: production
+      NODE_ENV: ${NODE_ENV:-production}
+      ENABLE_INCIDENT_SIMULATION: ${ENABLE_INCIDENT_SIMULATION:-false}
       DATABASE_URL: postgresql://searchops:searchops@postgres:5432/searchops_dev
     ports:
       - "5000:5000"

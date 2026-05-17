@@ -37,7 +37,7 @@ Implemented product endpoints are mounted under `/api`.
 | `POST /api/events` | Implemented in Phase 5 | Track job views, apply clicks, search, and filter events |
 | `GET /api/analytics/summary` | Implemented in Phase 5 | Return basic product analytics and conversion metrics |
 | `POST /api/experiments/apply-cta-assignment` | Implemented in Phase 5 | Return and persist anonymous apply CTA copy assignment |
-| `GET /metrics` | Planned for Phase 6 | Return operational metrics for observability |
+| `GET /metrics` | Implemented in Phase 6 | Return Prometheus-style operational metrics for observability |
 
 ---
 
@@ -581,7 +581,7 @@ GET /metrics
 
 ### Status
 
-Planned for Phase 6.
+Implemented in Phase 6.
 
 ### Purpose
 
@@ -693,4 +693,4 @@ A future production version could add:
 
 During Phase 2, only Prisma schema, migrations, seed data, and database integration tests should be implemented.
 
-Phase 3 implemented `/api/jobs` and `/api/jobs/:slug`. Phase 5 implemented `/api/events`, `/api/analytics/summary`, and `/api/experiments/apply-cta-assignment`. `/metrics` remains out of scope until Phase 6.
+Phase 3 implemented `/api/jobs` and `/api/jobs/:slug`. Phase 5 implemented `/api/events`, `/api/analytics/summary`, and `/api/experiments/apply-cta-assignment`. Phase 6 implemented `/metrics` for local observability.
