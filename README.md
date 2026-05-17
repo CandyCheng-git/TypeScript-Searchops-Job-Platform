@@ -8,8 +8,9 @@ A cloud-native TypeScript project demonstrating how public job pages can be buil
 - Phase 2 complete: Prisma schema, persisted migrations, seed data, and direct database integration tests.
 - Phase 3 complete: public job listing, search/filtering, sorting, pagination, and job detail APIs under `/api`.
 - Phase 4 complete: Next.js App Router frontend with crawlable public job listing/detail pages, SEO metadata, JobPosting JSON-LD, `sitemap.xml`, and `robots.txt`.
+- Phase 5 complete: event tracking, analytics summary, and lightweight anonymous A/B assignment for apply CTA copy.
 
-Phase 4 does not include event tracking, analytics endpoints, authentication, dashboards, metrics, observability, or A/B testing logic.
+Phase 5 does not include authentication, analytics dashboards, a full experiment model, production experimentation tooling, metrics, or observability.
 
 ## Tech Stack
 
@@ -106,6 +107,8 @@ The frontend uses the existing backend API only:
 ```txt
 GET /api/jobs
 GET /api/jobs/:slug
+POST /api/events
+POST /api/experiments/apply-cta-assignment
 ```
 
 There is no `/api/jobs/search` endpoint.
@@ -149,6 +152,7 @@ The current test suite includes:
 - Phase 3 unit tests for job query validation, pagination, sorting, and Prisma filter construction
 - Phase 3 Supertest API integration tests for `GET /api/jobs` and `GET /api/jobs/:slug`
 - Phase 4 frontend tests for listing rendering, detail rendering, JobPosting JSON-LD, canonical metadata, sitemap output, and robots.txt output
+- Phase 5 tests for event recording, analytics calculations, deterministic assignment, and apply CTA tracking
 
 The project does not introduce a separate test database yet. These are local development integration tests against the Docker Compose PostgreSQL service.
 
@@ -179,14 +183,16 @@ Current product API endpoints are mounted under `/api`:
 ```http
 GET /api/jobs
 GET /api/jobs/:slug
+POST /api/events
+GET /api/analytics/summary
+POST /api/experiments/apply-cta-assignment
 ```
 
 Future planned product APIs:
 
-- `POST /api/events`
-- `GET /api/analytics/summary`
+- none currently
 
-Events, analytics, metrics, authentication, dashboards, and A/B testing remain out of scope for Phase 4.
+Metrics, authentication, dashboards, and production experimentation remain out of scope for Phase 5.
 
 ## Phase 3 Job API Examples
 
@@ -255,6 +261,30 @@ echo "$html" | grep -i "canonical"
 echo "$html" | grep -i "og:title"
 echo "$html" | grep -i "JobPosting"
 echo "$html" | grep -i "AUD"
+```
+
+## Phase 5 Event, Analytics, and Experiment Examples
+
+Record a job view event:
+
+```bash
+curl -X POST http://localhost:5000/api/events \
+  -H "Content-Type: application/json" \
+  -d '{"eventType":"JOB_VIEW","jobId":"JOB_ID","variant":"A"}'
+```
+
+Get an anonymous apply CTA assignment:
+
+```bash
+curl -X POST http://localhost:5000/api/experiments/apply-cta-assignment \
+  -H "Content-Type: application/json" \
+  -d '{"anonymousUserId":"anon_demo_user"}'
+```
+
+View the lightweight analytics summary:
+
+```bash
+curl http://localhost:5000/api/analytics/summary
 ```
 
 ## Useful Docker Commands

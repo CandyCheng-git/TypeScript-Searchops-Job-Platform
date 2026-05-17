@@ -263,6 +263,30 @@ a {
   line-height: 1.4;
 }
 
+.apply-cta {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.apply-cta__button {
+  width: 100%;
+  cursor: pointer;
+}
+
+.apply-cta__button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.apply-cta__message {
+  margin: 0;
+  color: var(--accent-strong);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .empty-state {
   border: 1px solid var(--border);
   border-radius: 8px;
